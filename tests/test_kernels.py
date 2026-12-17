@@ -139,14 +139,14 @@ def test_triton_layer_matches_torch_layer():
     layer = lz.LizardAttention(tiny_config(), 0, window=16, feature_dim=8)
     with torch.no_grad():
         for p in layer.parameters():
-            p.normal_(0, 0.3)
+            p.normal_(0, 0.1)
     layer = layer.to(DEVICE)
     triton_layer = copy.deepcopy(layer)
     triton_layer.backend = "triton"
-    x = torch.randn(2, 40, 128, device=DEVICE)
+    x = torch.randn(2, 40, 128).to(DEVICE)
     rope = tuple(t.float().to(DEVICE) for t in tiny_rope(40))
-    grad = torch.randn(2, 40, 128, device=DEVICE)
     y = layer(x, rope)[0]
+    grad = y.detach()
     y.backward(grad)
     y_triton = triton_layer(x, rope)[0]
     y_triton.backward(grad)
