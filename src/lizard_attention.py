@@ -81,7 +81,8 @@ class LizardAttention(nn.Module):
         q = self.split(self.q_proj(x), self.heads).to(dtype)
         k = self.split(self.k_proj(x), self.kv_heads).to(dtype)
         v = self.split(self.v_proj(x), self.kv_heads).to(dtype)
-        z = self.W_gamma(x).to(dtype).squeeze(-1)
+        w_gamma = self.W_gamma.weight
+        z = F.linear(x.to(w_gamma.dtype), w_gamma).to(dtype).squeeze(-1)
         fq = hedgehog(q, self.phi_q.weight.to(dtype))
         fk = hedgehog(k, self.phi_k.weight.to(dtype))
         cos, sin = (t.to(dtype) for t in position_embeddings)

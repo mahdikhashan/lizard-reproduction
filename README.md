@@ -25,6 +25,7 @@ make evaluate-llama # the same for the original model
 
 - every command uses `configs/lizard-1b.yaml`. Use another one with `CONFIG=configs/<name>.yaml`.
 - run only one stage with `STAGE=stage1` or `STAGE=stage2 STAGE1_CKPT=<checkpoint>`.
+- `configs/lizard-1b-mse1000-triton-fp32lizard.yaml` keeps the Lizard parameters in float32, so the window weight α can move away from 1.0. The rest of the model stays in bfloat16.
 - checkpoints are saved to `checkpoints/` and uploaded to the Hugging Face repo in the config.
 
 #### Layout

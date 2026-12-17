@@ -45,6 +45,15 @@ def test_triton_config_differs_only_in_backend(name):
                    lizard=base.lizard) == base
 
 
+def test_fp32_lizard_config_differs_only_in_lizard_dtype():
+    base = config.load("configs/lizard-1b-mse1000-triton.yaml")
+    other = config.load("configs/lizard-1b-mse1000-triton-fp32lizard.yaml")
+    assert other.lizard_torch_dtype is torch.float32
+    assert base.lizard_torch_dtype is torch.bfloat16
+    assert replace(other, name=base.name, path=base.path,
+                   lizard_dtype=base.lizard_dtype) == base
+
+
 def test_unknown_key_is_an_error(tmp_path):
     path = tmp_path / "bad.yaml"
     text = Path("configs/lizard-1b.yaml").read_text() + "typo_lr: 1.0\n"
