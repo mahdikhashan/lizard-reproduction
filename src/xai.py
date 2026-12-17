@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 
 import torch
+import torch.nn.functional as F
 from transformers.models.llama.modeling_llama import apply_rotary_pos_emb
 
 import config
@@ -112,7 +113,8 @@ def lizard_parts(attn, x, rope):
     q = heads(x, attn.q_proj, attn.heads, d, 1)
     k = heads(x, attn.k_proj, attn.kv_heads, d, attn.heads // attn.kv_heads)
     v = heads(x, attn.v_proj, attn.kv_heads, d, attn.heads // attn.kv_heads)
-    z = attn.W_gamma(x).float().squeeze(-1)
+    w_gamma = attn.W_gamma.weight
+    z = F.linear(x.to(w_gamma.dtype), w_gamma).float().squeeze(-1)
     fq = lz.hedgehog(q, attn.phi_q.weight.float())
     fk = lz.hedgehog(k, attn.phi_k.weight.float())
     cos, sin = (t.float() for t in rope)

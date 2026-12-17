@@ -32,10 +32,17 @@ def load_llama(cfg):
     return model.to(cfg.device)
 
 
+def lizard_layer(attention, model_config, cfg):
+    layer = from_llama(attention, model_config, **asdict(cfg.lizard))
+    for name, p in layer.named_parameters():
+        if is_lizard(name):
+            p.data = p.data.to(cfg.lizard_torch_dtype)
+    return layer
+
+
 def to_lizard(model, cfg):
     for block in model.model.layers:
-        block.self_attn = from_llama(block.self_attn, model.config,
-                                     **asdict(cfg.lizard))
+        block.self_attn = lizard_layer(block.self_attn, model.config, cfg)
     return model
 
 
@@ -125,8 +132,7 @@ def train(named, step_fn, loader, lr, stage, cfg):
 
 def stage1(teacher, loader, cfg):
     teacher.eval().requires_grad_(False)
-    students = [from_llama(block.self_attn, teacher.config,
-                           **asdict(cfg.lizard))
+    students = [lizard_layer(block.self_attn, teacher.config, cfg)
                 for block in teacher.model.layers]
     for student in students:
         for name, p in student.named_parameters():

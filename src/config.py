@@ -49,10 +49,15 @@ class Config:
     eval_batch_size: int
     eval_limit: int | None
     hf_repo: str
+    lizard_dtype: str = "bfloat16"
 
     @property
     def torch_dtype(self):
         return getattr(torch, self.dtype)
+
+    @property
+    def lizard_torch_dtype(self):
+        return getattr(torch, self.lizard_dtype)
 
 
 def load(path):
